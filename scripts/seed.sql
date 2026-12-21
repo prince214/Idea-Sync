@@ -1,0 +1,27 @@
+DELETE FROM ideas;
+
+INSERT INTO ideas (
+  id, ticket_code, status, title, description, source, tech_tags, thumbnail_key, created_at, updated_at, progress_label
+) VALUES
+  ('done-6', 'IDEA-100', 'done', 'Local LLM chat UI', 'Shipped after refining scope from an auto-ingested capture.', 'youtube', '["ollama","react"]', NULL, '2026-11-15T10:00:00.000Z', '2026-11-15T10:00:00.000Z', NULL),
+  ('done-5', 'IDEA-101', 'done', 'Pomodoro menubar app', 'Shipped after refining scope from an auto-ingested capture.', 'instagram', '["swift","macos"]', NULL, '2026-11-18T10:00:00.000Z', '2026-11-18T10:00:00.000Z', NULL),
+  ('done-4', 'IDEA-102', 'done', 'CLI dotfile sync', 'Shipped after refining scope from an auto-ingested capture.', 'github', '["bash","git"]', NULL, '2026-11-20T10:00:00.000Z', '2026-11-20T10:00:00.000Z', NULL),
+  ('done-3', 'IDEA-103', 'done', 'RSS digest email bot', 'Shipped after refining scope from an auto-ingested capture.', 'youtube', '["python","smtp"]', NULL, '2026-11-22T10:00:00.000Z', '2026-11-22T10:00:00.000Z', NULL),
+  ('done-2', 'IDEA-104', 'done', 'Chrome tab snooze extension', 'Shipped after refining scope from an auto-ingested capture.', 'github', '["chrome","ts"]', NULL, '2026-11-25T10:00:00.000Z', '2026-11-25T10:00:00.000Z', NULL),
+  ('done-1', 'IDEA-105', 'done', 'SSR Bookmarking CLI', 'Shipped CLI for bookmarking with SSR-ready export.', 'github', '["rust","sqlite","cli"]', NULL, '2026-11-28T10:00:00.000Z', '2026-11-28T10:00:00.000Z', NULL),
+  ('refined-5', 'IDEA-106', 'refined', 'Reel Clip Timestamp Index', 'Searchable timestamps from saved reels with tag auto-suggest.', 'instagram', '["whisper","next","pgvector"]', NULL, '2026-12-07T10:00:00.000Z', '2026-12-07T10:00:00.000Z', NULL),
+  ('refined-4', 'IDEA-107', 'refined', 'Bookmark SSR Pipeline', 'Architecture drafted — CLI + SQLite + static site export.', 'github', '["rust","sqlite","ssr"]', NULL, '2026-12-09T10:00:00.000Z', '2026-12-09T10:00:00.000Z', NULL),
+  ('prog-2', 'IDEA-108', 'in_progress', 'SSR Bookmarking CLI', 'Core sync commands done — PR #3 open for SQLite migration.', 'github', '["rust","sqlite","cli"]', NULL, '2026-12-10T10:00:00.000Z', '2026-12-10T10:00:00.000Z', 'PR #3 open'),
+  ('refined-3', 'IDEA-109', 'refined', 'Handwritten API Sketch OCR', 'POC path — photo upload → structured endpoint list → OpenAPI YAML.', 'other', '["gpt-vision","openapi"]', NULL, '2026-12-11T10:00:00.000Z', '2026-12-11T10:00:00.000Z', NULL),
+  ('prog-3', 'IDEA-110', 'in_progress', 'Photo → Mood Board App', 'Palette extraction wired — polishing share sheet on iOS test build.', 'instagram', '["react-native","expo"]', NULL, '2026-12-12T10:00:00.000Z', '2026-12-12T10:00:00.000Z', 'iOS beta build'),
+  ('refined-2', 'IDEA-111', 'refined', 'Photo → Mood Board App', 'Refined UX flow — 3-tap board export with palette extraction.', 'instagram', '["react-native","color-thief"]', NULL, '2026-12-13T10:00:00.000Z', '2026-12-13T10:00:00.000Z', NULL),
+  ('prog-1', 'IDEA-112', 'in_progress', 'Video Transcriber + TL;DR Bot', 'Building ingestion worker — batch transcript flow.', 'youtube', '["python","whisper","redis"]', NULL, '2026-12-15T10:00:00.000Z', '2026-12-15T10:00:00.000Z', '65% complete'),
+  ('refined-1', 'IDEA-113', 'refined', 'Video Transcriber + TL;DR Bot', 'Scoped MVP: local Whisper + summary cache; ingest from YouTube share sheet.', 'youtube', '["python","whisper","ffmpeg"]', NULL, '2026-12-16T10:00:00.000Z', '2026-12-16T10:00:00.000Z', NULL),
+  ('new-8', 'IDEA-114', 'new', 'Whiteboard → Mermaid', 'Screenshot — diagram recognition into version-controlled Mermaid files.', 'other', '["opencv","mermaid","node"]', NULL, '2026-12-18T11:00:00.000Z', '2026-12-18T11:00:00.000Z', NULL),
+  ('new-7', 'IDEA-115', 'new', 'Terminal Kanban TUI', 'YouTube short — keyboard-driven Jira alternative for local ideas.', 'youtube', '["rust","ratatui","sqlite"]', NULL, '2026-12-18T14:00:00.000Z', '2026-12-18T14:00:00.000Z', NULL),
+  ('new-6', 'IDEA-116', 'new', 'Fb Marketplace Price Tracker', 'Auto-ingested from Facebook — alert when listing drops below target.', 'facebook', '["playwright","postgres","cron"]', NULL, '2026-12-19T07:00:00.000Z', '2026-12-19T07:00:00.000Z', NULL),
+  ('new-5', 'IDEA-117', 'new', 'GitHub Trending Digest', 'Saved repo roundup — daily newsletter of starred trending projects.', 'github', '["go","github-api","email"]', NULL, '2026-12-19T10:00:00.000Z', '2026-12-19T10:00:00.000Z', NULL),
+  ('new-4', 'IDEA-118', 'new', 'Reel-to-Recipe Parser', 'Auto-ingested from Instagram — extract ingredients from cooking reels.', 'instagram', '["nlp","mobile","firebase"]', NULL, '2026-12-20T06:00:00.000Z', '2026-12-20T06:00:00.000Z', NULL),
+  ('new-3', 'IDEA-119', 'new', 'Handwritten API Sketch OCR', 'Screenshot capture — turn notebook API sketches into OpenAPI stubs.', 'other', '["vision","fastapi","pydantic"]', NULL, '2026-12-20T08:00:00.000Z', '2026-12-20T08:00:00.000Z', NULL),
+  ('new-2', 'IDEA-120', 'new', 'Photo → Mood Board App', 'Instagram reel idea — swipe photos to auto-generate aesthetic boards.', 'instagram', '["react-native","vision","supabase"]', NULL, '2026-12-21T09:00:00.000Z', '2026-12-21T09:00:00.000Z', NULL),
+  ('new-1', 'IDEA-121', 'new', 'Video Transcriber + TL;DR Bot', 'Auto-ingested from YouTube — convert long videos into searchable summaries.', 'youtube', '["python","whisper","openai"]', NULL, '2026-12-21T12:00:00.000Z', '2026-12-21T12:00:00.000Z', NULL);

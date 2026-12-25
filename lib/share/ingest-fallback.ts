@@ -1,14 +1,7 @@
 import { sourceLabel } from "@/lib/share/detect-source";
+import { buildShareDescriptionHtml } from "@/lib/share/build-description-html";
 import type { ParsedIngestIdea } from "@/lib/ai/parsed-idea";
 import type { SourceTag } from "@/lib/types";
-
-function escapeHtml(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
 
 export function buildFallbackIngest(input: {
   title?: string | null;
@@ -18,6 +11,21 @@ export function buildFallbackIngest(input: {
   source: SourceTag;
 }): ParsedIngestIdea {
   const label = sourceLabel(input.source);
+  if (
+    input.url &&
+    !input.text &&
+    !input.hasImage &&
+    (input.source === "instagram" || input.source === "facebook")
+  ) {
+    return {
+      title: "Open link to add details",
+      descriptionHtml: `<p>Only a link was shared; ${label} did not include the caption. Re-share with a screenshot of the post or paste the caption.</p>`,
+      source: input.source,
+      techTags: [],
+      sourceUrl: input.url,
+    };
+  }
+
   const defaultTitle = input.hasImage
     ? "Shared screenshot idea"
     : input.url
@@ -29,20 +37,12 @@ export function buildFallbackIngest(input: {
       ? input.title.trim()
       : null) ?? defaultTitle;
 
-  const parts: string[] = [];
-  if (input.text) parts.push(`<p>${escapeHtml(input.text)}</p>`);
-  if (input.url) {
-    parts.push(
-      `<p><a href="${escapeHtml(input.url)}">${escapeHtml(input.url)}</a></p>`
-    );
-  }
-  if (parts.length === 0) {
-    parts.push("<p>Captured from Android share.</p>");
-  }
-
   return {
     title: title.slice(0, 200),
-    descriptionHtml: parts.join(""),
+    descriptionHtml: buildShareDescriptionHtml({
+      text: input.text,
+      url: input.url,
+    }),
     source: input.source,
     techTags: [],
     sourceUrl: input.url ?? null,

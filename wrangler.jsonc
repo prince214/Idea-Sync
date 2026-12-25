@@ -1,23 +1,37 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "idea-sync",
-  "compatibility_date": "2025-01-15",
-  "compatibility_flags": ["nodejs_compat"],
-  "d1_databases": [
-    {
-      "binding": "IDEAS_DB",
-      "database_name": "idea-sync-db",
-      "database_id": "988a3508-8b81-44e9-accd-9ac6971b3b9c",
-      "migrations_dir": "migrations",
-      // Use Cloudflare D1 during `npm run dev` (not `.wrangler/state` local copy)
-      "remote": true
-    }
-  ],
-  "r2_buckets": [
-    {
-      "binding": "IDEA_MEDIA",
-      "bucket_name": "idea-sync-media",
-      "remote": true
-    }
-  ]
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "idea-sync",
+	"main": ".open-next/worker.js",
+	"compatibility_date": "2025-01-15",
+	"compatibility_flags": [
+		"nodejs_compat",
+		"global_fetch_strictly_public"
+	],
+	"assets": {
+		"directory": ".open-next/assets",
+		"binding": "ASSETS"
+	},
+	"services": [
+		{
+			"binding": "WORKER_SELF_REFERENCE",
+			"service": "idea-sync"
+		}
+	],
+	"d1_databases": [
+		{
+			"binding": "IDEAS_DB",
+			"database_name": "idea-sync-db",
+			"database_id": "988a3508-8b81-44e9-accd-9ac6971b3b9c",
+			"migrations_dir": "migrations",
+			// Local `npm run dev` only — bindings use remote D1 (ignored on `wrangler deploy`)
+			"remote": true
+		}
+	],
+	"r2_buckets": [
+		{
+			"binding": "IDEA_MEDIA",
+			"bucket_name": "idea-sync-media",
+			"remote": true
+		}
+	]
 }

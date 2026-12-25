@@ -118,6 +118,7 @@ function IdeaCardThumbnail({ ticket }: { ticket: IdeaTicket }) {
         width={72}
         height={56}
         className="h-full w-full object-cover"
+        unoptimized={ticket.thumbnail.startsWith("/api/media/")}
         onError={() => setImageFailed(true)}
       />
     </div>

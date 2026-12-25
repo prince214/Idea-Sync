@@ -28,3 +28,22 @@ export function getGeminiApiKey(): string {
   }
   return key;
 }
+
+export function isGeminiConfigured(): boolean {
+  try {
+    getGeminiApiKey();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function getGitHubToken(): string | null {
+  const { env } = getCloudflareContext();
+  return env.GITHUB_TOKEN?.trim() || null;
+}
+
+export function getSocialApisApiKey(): string | null {
+  const { env } = getCloudflareContext();
+  return env.SOCIALAPIS_API_KEY?.trim() || null;
+}

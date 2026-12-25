@@ -5,6 +5,8 @@ declare global {
     IDEAS_DB: D1Database;
     IDEA_MEDIA: R2Bucket;
     GEMINI_API_KEY?: string;
+    GITHUB_TOKEN?: string;
+    SOCIALAPIS_API_KEY?: string;
   }
 }
 

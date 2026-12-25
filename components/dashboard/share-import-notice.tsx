@@ -19,11 +19,18 @@ export function ShareImportNotice({ onReload }: ShareImportNoticeProps) {
     if (shared === "1") {
       const code = searchParams.get("idea");
       const photoFailed = searchParams.get("photo") === "failed";
+      const aiFallback = searchParams.get("ai") === "fallback";
+      const aiError = searchParams.get("aiError");
       void onReload();
+      let suffix = "";
+      if (photoFailed) suffix += " (screenshot upload failed)";
+      if (aiFallback) {
+        suffix += aiError
+          ? ` (AI draft skipped: ${aiError})`
+          : " (AI draft skipped — set GEMINI_API_KEY)";
+      }
       setMessage(
-        code
-          ? `Added ${code}${photoFailed ? " (screenshot upload failed)" : ""}.`
-          : "Shared idea added."
+        code ? `Added ${code}${suffix}.` : `Shared idea added.${suffix}`
       );
     } else if (shared === "error") {
       const err = searchParams.get("message");

@@ -20,8 +20,8 @@ function extractUrlFromText(text: string | null): string | null {
 
 export function parseShareTargetForm(form: FormData): ParsedShareForm {
   let title = readField(form, "title");
-  let text = readField(form, "text");
-  let url = readField(form, "url");
+  const text = readField(form, "text");
+  let url = readField(form, "url") ?? readField(form, "link");
 
   if (!url && text) {
     url = extractUrlFromText(text);
@@ -49,11 +49,5 @@ export function parseShareTargetForm(form: FormData): ParsedShareForm {
 }
 
 export function arrayBufferToBase64(buffer: ArrayBuffer): string {
-  const bytes = new Uint8Array(buffer);
-  let binary = "";
-  const chunk = 0x8000;
-  for (let i = 0; i < bytes.length; i += chunk) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
-  }
-  return btoa(binary);
+  return Buffer.from(buffer).toString("base64");
 }

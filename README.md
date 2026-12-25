@@ -127,8 +127,16 @@ npm run db:seed:remote
 
 ### Deploy to Cloudflare Workers
 
+[`wrangler.jsonc`](wrangler.jsonc) must include OpenNext’s `main` (`.open-next/worker.js`) and `assets` — already configured in this repo.
+
 ```bash
-npx opennextjs-cloudflare build
+npm run deploy:cf
+```
+
+Or step by step:
+
+```bash
+npm run build:cf
 npx opennextjs-cloudflare deploy
 ```
 
@@ -137,6 +145,10 @@ Preview the Workers build locally:
 ```bash
 npm run preview:cf
 ```
+
+On Windows, OpenNext may warn about limited support; use WSL if build/deploy fails unpredictably.
+
+Keep `cacheComponents: false` in [`next.config.ts`](next.config.ts) for Cloudflare — enabling it can cause worker error **1101** on `/` while API routes still work.
 
 ### Gemini API key (Android share ingest)
 
@@ -150,6 +162,18 @@ npx wrangler secret put GEMINI_API_KEY
 
 **Local dev** (with OpenNext + Wrangler bindings): copy [`.dev.vars.example`](.dev.vars.example) to `.dev.vars` and paste your key from [Google AI Studio](https://aistudio.google.com/apikey).
 
+### Optional provider tokens
+
+These are not required for basic sharing, but improve metadata reliability and rate limits:
+
+```bash
+npx wrangler secret put GITHUB_TOKEN
+npx wrangler secret put SOCIALAPIS_API_KEY
+```
+
+- `GITHUB_TOKEN` is used for public GitHub repository metadata.
+- `SOCIALAPIS_API_KEY` powers [SocialAPIs](https://socialapis.io/) lookups for Instagram and Facebook links (caption, author, preview image) via the [`socialapis-sdk`](https://docs.socialapis.io/integrations/sdks) package. Without it, URL-only IG/FB shares still get the generic fallback card.
+
 ## Android share (PWA)
 
 IdeaSync registers as a **Web Share Target** via [`app/manifest.ts`](app/manifest.ts). After install, it appears in the Android share sheet for links, text, and images.
@@ -160,13 +184,29 @@ IdeaSync registers as a **Web Share Target** via [`app/manifest.ts`](app/manifes
 - **Remote D1 + R2** — sharing creates real ideas and uploads screenshots; use `remote: true` bindings or production deploy.
 - **`GEMINI_API_KEY`** — see above. If Gemini fails, a fallback card is still created with the raw URL/text.
 
-### Install on Android (Chrome)
+### Install (Chrome / Android)
 
-1. Open your deployed IdeaSync URL in Chrome.
-2. Menu → **Add to Home screen** / **Install app**.
-3. From YouTube, Instagram, Facebook, or Gallery, use **Share** → **IdeaSync**.
+Chrome will **not** always show an automatic install popup. IdeaSync registers a **service worker** (`/sw.js`) and manifest icons (192×192 and 512×512) so the app is installable once deployed.
 
-Flow: Android POSTs to `POST /api/share-target` → Gemini parses → idea saved in D1 → screenshot stored in R2 as the first photo (card thumbnail) → redirect to the board.
+1. Open your deployed IdeaSync URL in Chrome (HTTPS).
+2. Use one of:
+   - **Install** button in the blue banner (when Chrome fires `beforeinstallprompt`),
+   - Chrome **⋮** menu → **Install app** / **Add to Home screen**, or
+   - The install icon in the address bar (after a visit or two).
+3. On **iOS Safari**: Share → **Add to Home Screen** (share target needs the installed shortcut).
+
+Redeploy after PWA changes: `npm run deploy:cf`.
+
+### Share from other apps (Android)
+
+1. Install the PWA first (steps above).
+2. From YouTube, Instagram, Facebook, or Gallery, use **Share** → **IdeaSync**.
+
+**Instagram/Facebook tips:** The app often shares **only the URL**, not the caption. With `SOCIALAPIS_API_KEY` set, IdeaSync fetches the public caption and preview image via SocialAPIs. You can still **share a screenshot** or paste caption text when the API is unavailable or the post is private.
+
+Flow: Android POSTs to `POST /api/share-target` → Gemini summarizes the **product described in the post** → idea saved in D1 → screenshot stored in R2 when provided → redirect to the board.
+
+Test which Gemini model works for your API key: `npm run check:gemini`
 
 ## API routes
 

@@ -260,7 +260,10 @@ function PhotoGrid({
             fill
             className="object-cover"
             sizes="200px"
-            unoptimized={photo.previewUrl.startsWith("blob:")}
+            unoptimized={
+              photo.previewUrl.startsWith("blob:") ||
+              photo.previewUrl.startsWith("/api/media/")
+            }
           />
           {index === 0 ? (
             <span className="absolute left-1.5 top-1.5 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-medium text-white">

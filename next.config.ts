@@ -6,8 +6,8 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
-  cacheComponents: true,
-  partialPrefetching: true,
+  // cacheComponents + partialPrefetching break OpenNext on Cloudflare (worker 1101 on /)
+  cacheComponents: false,
   turbopack: {
     rules: {
       "*.css": {

@@ -21,6 +21,7 @@ import { IdeaEditorModal } from "@/components/dashboard/idea-editor-modal";
 import type { IdeaTicket } from "@/lib/types";
 import type { SaveIdeaInput } from "@/hooks/use-kanban-board";
 import { ShareImportNotice } from "@/components/dashboard/share-import-notice";
+import { PwaInstallBanner } from "@/components/pwa/pwa-install-banner";
 
 type EditorTarget =
   | { mode: "closed" }
@@ -98,6 +99,7 @@ export function KanbanBoard() {
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
       <DashboardHeader query={query} onQueryChange={setQuery} />
+      <PwaInstallBanner />
       <Suspense fallback={null}>
         <ShareImportNotice onReload={reload} />
       </Suspense>

@@ -1,8 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { PwaSetup } from "@/components/pwa/pwa-setup";
 
 const inter = Inter({subsets:['latin'],variable:'--font-sans'});
 
@@ -20,6 +21,16 @@ export const metadata: Metadata = {
   title: "IdeaSync — Software Engineer's Idea Pipeline",
   description:
     "Turn saved reels, screenshots, and bookmarks into actionable technical project tickets.",
+  applicationName: "IdeaSync",
+  appleWebApp: {
+    capable: true,
+    title: "IdeaSync",
+    statusBarStyle: "black-translucent",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0f1419",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -37,6 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       )}
     >
       <body className="flex min-h-full flex-col">
+        <PwaSetup />
         <TooltipProvider>{children}</TooltipProvider>
       </body>
     </html>

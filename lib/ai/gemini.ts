@@ -4,19 +4,52 @@ import {
   normalizeParsedIngestIdea,
   type ParsedIngestIdea,
 } from "@/lib/ai/parsed-idea";
+import { buildGeminiShareParts } from "@/lib/ai/gemini-share-prompt";
+import { isLikelyUrlOnlyHallucination } from "@/lib/ai/validate-ingest-response";
+import {
+  isRetryableStatus,
+  sleep,
+} from "@/lib/ai/gemini-request";
+import type { UrlMetadata } from "@/lib/share/fetch-url-metadata";
 import type { SourceTag } from "@/lib/types";
 
-const MODEL = "gemini-2.0-flash";
+import { GEMINI_SHARE_MODELS } from "@/lib/ai/gemini-models";
+
 const API_BASE =
   "https://generativelanguage.googleapis.com/v1beta/models";
+
+const MAX_ATTEMPTS_PER_MODEL = 3;
 
 export type ShareIngestContext = {
   title?: string | null;
   text?: string | null;
   url?: string | null;
+  caption?: string | null;
+  urlMetadata?: UrlMetadata | null;
+  hasSubstantiveContent?: boolean;
   image?: { mimeType: string; dataBase64: string } | null;
   detectedSource: SourceTag;
 };
+
+async function generateOnce(
+  apiKey: string,
+  model: string,
+  parts: Array<Record<string, unknown>>
+): Promise<Response> {
+  const url = `${API_BASE}/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  return fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [{ role: "user", parts }],
+      generationConfig: {
+        temperature: 0.2,
+        maxOutputTokens: 1024,
+        responseMimeType: "application/json",
+      },
+    }),
+  });
+}
 
 export async function parseShareWithGemini(
   context: ShareIngestContext,
@@ -24,78 +57,68 @@ export async function parseShareWithGemini(
 ): Promise<ParsedIngestIdea> {
   const apiKey = getGeminiApiKey();
 
-  const system = `You turn shared social posts, URLs, text snippets, or screenshots into software project idea cards for a developer Kanban app.
-Return ONLY valid JSON (no markdown) with this shape:
-{
-  "title": "short catchy project title",
-  "descriptionHtml": "<p>...</p> with 1-3 short paragraphs or bullet list using <ul><li>",
-  "source": "youtube|instagram|github|facebook|other",
-  "techTags": ["tag1","tag2"],
-  "sourceUrl": "original url string or null"
-}
-Rules:
-- descriptionHtml is concise and actionable (what to build, why it is interesting).
-- techTags: 0-6 lowercase tags without # (frameworks, APIs, domains).
-- source must match where the content came from when obvious.
-- If input is a screenshot with no URL, infer the idea from the image and set source to "other" unless branding is visible.`;
-
-  const userLines = [
-    `Detected source hint: ${context.detectedSource}`,
-    context.url ? `Shared URL: ${context.url}` : null,
-    context.title ? `Shared title: ${context.title}` : null,
-    context.text ? `Shared text: ${context.text}` : null,
-    context.image ? "An image/screenshot is attached." : null,
-  ]
-    .filter(Boolean)
-    .join("\n");
-
-  const parts: Array<Record<string, unknown>> = [
-    { text: `${system}\n\n---\n${userLines}` },
-  ];
-
-  if (context.image) {
-    parts.push({
-      inlineData: {
-        mimeType: context.image.mimeType,
-        data: context.image.dataBase64,
-      },
-    });
-  }
-
-  const url = `${API_BASE}/${MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents: [{ role: "user", parts }],
-      generationConfig: {
-        temperature: 0.4,
-        maxOutputTokens: 1024,
-        responseMimeType: "application/json",
-      },
-    }),
+  const hasSubstantiveContent = context.hasSubstantiveContent ?? false;
+  const parts = buildGeminiShareParts({
+    ...context,
+    caption: context.caption ?? null,
+    hasSubstantiveContent,
   });
 
-  if (!res.ok) {
-    const errText = await res.text();
-    throw new Error(`Gemini request failed: ${res.status} ${errText.slice(0, 200)}`);
+  let lastError = "Gemini request failed";
+  for (const model of GEMINI_SHARE_MODELS) {
+    for (let attempt = 1; attempt <= MAX_ATTEMPTS_PER_MODEL; attempt++) {
+      const res = await generateOnce(apiKey, model, parts);
+
+      if (!res.ok) {
+        const errText = await res.text();
+        lastError = `Gemini ${model}: ${res.status} ${errText.slice(0, 160)}`;
+        const modelMissing =
+          res.status === 404 ||
+          (res.status === 400 && /not found|not supported/i.test(errText));
+        if (modelMissing) break;
+        if (isRetryableStatus(res.status) && attempt < MAX_ATTEMPTS_PER_MODEL) {
+          await sleep(400 * attempt);
+          continue;
+        }
+        throw new Error(lastError);
+      }
+
+      const data = (await res.json()) as {
+        candidates?: Array<{
+          content?: { parts?: Array<{ text?: string }> };
+        }>;
+      };
+
+      const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) {
+        lastError = `Gemini ${model}: empty response`;
+        break;
+      }
+
+      try {
+        const json = extractJsonFromModelText(text);
+        const normalized = normalizeParsedIngestIdea(json, fallback);
+        if (
+          isLikelyUrlOnlyHallucination(normalized, {
+            hasSubstantiveContent,
+            hasProviderMetadata: Boolean(context.urlMetadata?.description),
+          })
+        ) {
+          throw new Error("Gemini returned generic content without caption evidence");
+        }
+        return normalized;
+      } catch (error) {
+        if (
+          error instanceof Error &&
+          error.message.includes("generic content")
+        ) {
+          throw error;
+        }
+        lastError = `Gemini ${model}: invalid JSON`;
+        break;
+      }
+    }
   }
 
-  const data = (await res.json()) as {
-    candidates?: Array<{
-      content?: { parts?: Array<{ text?: string }> };
-    }>;
-  };
-
-  const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!text) {
-    throw new Error("Gemini returned no content");
-  }
-
-  try {
-    const json = extractJsonFromModelText(text);
-    return normalizeParsedIngestIdea(json, fallback);
-  } catch {
-    throw new Error("Gemini returned invalid JSON");
-  }
+  throw new Error(lastError);
 }

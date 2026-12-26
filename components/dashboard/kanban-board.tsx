@@ -124,6 +124,13 @@ export function KanbanBoard() {
               onAddTicket={(status) =>
                 setEditor({ mode: "create", status })
               }
+              onDeleteTicket={async (ticket) => {
+                const ok = await deleteTicket(ticket.id);
+                if (ok && editor.mode === "edit" && editor.id === ticket.id) {
+                  setEditor({ mode: "closed" });
+                }
+                return ok;
+              }}
             />
           )}
         </BoardArea>
@@ -204,11 +211,13 @@ function BoardColumns({
   isDragging,
   onOpenTicket,
   onAddTicket,
+  onDeleteTicket,
 }: {
   columns: ReturnType<typeof useKanbanBoard>["columns"];
   isDragging: boolean;
   onOpenTicket: (ticket: IdeaTicket) => void;
   onAddTicket: (status: IdeaStatus) => void;
+  onDeleteTicket: (ticket: IdeaTicket) => Promise<boolean>;
 }) {
   return (
     <main className="scrollbar-board min-h-0 flex-1 overflow-x-auto overflow-y-hidden">
@@ -224,6 +233,7 @@ function BoardColumns({
             showSparkle={column.status === "done"}
             onOpenTicket={onOpenTicket}
             onAddTicket={() => onAddTicket(column.status)}
+            onDeleteTicket={onDeleteTicket}
           />
         ))}
       </div>

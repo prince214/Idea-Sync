@@ -9,14 +9,10 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/",
     scope: "/",
     display: "standalone",
+    id: "/",
     background_color: "#0f1419",
     theme_color: "#0f1419",
     icons: [
-      {
-        src: "/favicon.ico",
-        sizes: "16x16 32x32",
-        type: "image/x-icon",
-      },
       {
         src: "/icon-192.png",
         sizes: "192x192",
@@ -26,6 +22,12 @@ export default function manifest(): MetadataRoute.Manifest {
       {
         src: "/icon-512.png",
         sizes: "512x512",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: "/apple-touch-icon.png",
+        sizes: "180x180",
         type: "image/png",
         purpose: "any",
       },
@@ -42,9 +44,9 @@ export default function manifest(): MetadataRoute.Manifest {
         purpose: "maskable",
       },
       {
-        src: "/apple-touch-icon.png",
-        sizes: "180x180",
-        type: "image/png",
+        src: "/favicon.ico",
+        sizes: "48x48",
+        type: "image/x-icon",
       },
     ],
     share_target: {

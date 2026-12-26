@@ -6,3 +6,12 @@
 /sw.js
   Cache-Control: no-cache
   Content-Type: application/javascript
+
+/manifest.webmanifest
+  Cache-Control: public, max-age=0, must-revalidate
+
+/icon-192.png
+  Cache-Control: public, max-age=86400
+
+/icon-512.png
+  Cache-Control: public, max-age=86400

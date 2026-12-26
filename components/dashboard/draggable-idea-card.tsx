@@ -8,9 +8,14 @@ import type { IdeaTicket } from "@/lib/types";
 type DraggableIdeaCardProps = {
   ticket: IdeaTicket;
   onOpen?: (ticket: IdeaTicket) => void;
+  onDelete?: (ticket: IdeaTicket) => Promise<boolean>;
 };
 
-export function DraggableIdeaCard({ ticket, onOpen }: DraggableIdeaCardProps) {
+export function DraggableIdeaCard({
+  ticket,
+  onOpen,
+  onDelete,
+}: DraggableIdeaCardProps) {
   const { attributes, listeners, setNodeRef, transform, isDragging } =
     useDraggable({
       id: ticket.id,
@@ -29,6 +34,7 @@ export function DraggableIdeaCard({ ticket, onOpen }: DraggableIdeaCardProps) {
         dragHandleAttributes={attributes}
         dragHandleListeners={listeners}
         onOpen={onOpen ? () => onOpen(ticket) : undefined}
+        onDelete={onDelete ? () => onDelete(ticket) : undefined}
       />
     </div>
   );

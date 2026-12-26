@@ -4,7 +4,18 @@ import { useState } from "react";
 import Image from "next/image";
 import type { DraggableAttributes } from "@dnd-kit/core";
 import type { SyntheticListenerMap } from "@dnd-kit/core/dist/hooks/utilities";
-import { GripVertical, Lightbulb } from "lucide-react";
+import { GripVertical, Lightbulb, Trash2 } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { descriptionPreview } from "@/lib/description-html";
 import { formatCreatedDateLong } from "@/lib/format-created";
@@ -19,6 +30,7 @@ type IdeaCardProps = {
   dragHandleListeners?: SyntheticListenerMap;
   dragHandleAttributes?: DraggableAttributes;
   onOpen?: () => void;
+  onDelete?: () => Promise<boolean>;
 };
 
 export function IdeaCard({
@@ -27,10 +39,25 @@ export function IdeaCard({
   dragHandleListeners,
   dragHandleAttributes,
   onOpen,
+  onDelete,
 }: IdeaCardProps) {
   const { status } = ticket;
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  async function handleDelete() {
+    if (!onDelete) return;
+    setDeleting(true);
+    try {
+      const ok = await onDelete();
+      if (ok) setConfirmDelete(false);
+    } finally {
+      setDeleting(false);
+    }
+  }
 
   return (
+    <>
     <article
       className={cn(
         "group relative flex gap-2 rounded-lg border border-board-card-border bg-board-card p-2.5 shadow-sm transition-shadow hover:border-white/15",
@@ -47,6 +74,23 @@ export function IdeaCard({
       >
         <GripVertical className="size-4" />
       </button>
+
+      {onDelete ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-xs"
+          className="absolute top-1.5 right-1.5 z-10 text-muted-foreground opacity-70 transition-opacity hover:text-destructive md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
+          aria-label={`Delete ${ticket.ticketCode}`}
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            setConfirmDelete(true);
+          }}
+        >
+          <Trash2 className="size-3.5" />
+        </Button>
+      ) : null}
 
       <div
         className={cn("min-w-0 flex-1 space-y-2", onOpen && "cursor-pointer")}
@@ -92,6 +136,30 @@ export function IdeaCard({
         </footer>
       </div>
     </article>
+
+    {onDelete ? (
+      <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete {ticket.ticketCode}?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This removes the card from your board. This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-white hover:bg-destructive/90"
+              onClick={() => void handleDelete()}
+              disabled={deleting}
+            >
+              {deleting ? "Deleting…" : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    ) : null}
+    </>
   );
 }
 

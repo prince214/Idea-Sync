@@ -45,6 +45,21 @@ export async function ingestAndroidShare(
   const hasSubstantiveContent =
     sharedContent.hasSubstantiveContent ||
     Boolean(urlMetadata?.description || sharedImage);
+
+  console.info("share-target ingest", {
+    detectedSource,
+    hasParsedUrl: Boolean(parsed.url),
+    urlHost: safeUrlHost(parsed.url),
+    hasSharedText: Boolean(parsed.text),
+    hasSharedCaption: Boolean(sharedContent.caption),
+    hasUploadedImage: Boolean(parsed.image),
+    hasProviderMetadata: Boolean(urlMetadata),
+    hasProviderDescription: Boolean(urlMetadata?.description),
+    hasProviderImage: Boolean(urlMetadata?.imageUrl),
+    downloadedProviderImage: Boolean(sharedImage && !parsed.image),
+    hasSubstantiveContent,
+  });
+
   const fallback = buildFallbackIngest({
     title: parsed.title ?? urlMetadata?.title,
     text: parsed.text ?? metadataText,
@@ -112,4 +127,13 @@ export async function ingestAndroidShare(
   }
 
   return { idea, photoUploadFailed, aiDrafted, aiError };
+}
+
+function safeUrlHost(url: string | null): string | null {
+  if (!url) return null;
+  try {
+    return new URL(url).hostname.toLowerCase();
+  } catch {
+    return null;
+  }
 }

@@ -1,4 +1,4 @@
-/* Minimal service worker for PWA installability (Chrome / Android). */
+/* Minimal service worker for PWA installability (Chrome / Android). v2 icons */
 self.addEventListener("install", (event) => {
   event.waitUntil(self.skipWaiting());
 });

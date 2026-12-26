@@ -23,6 +23,7 @@ type KanbanColumnProps = {
   showSparkle?: boolean;
   onOpenTicket?: (ticket: IdeaTicket) => void;
   onAddTicket?: () => void;
+  onDeleteTicket?: (ticket: IdeaTicket) => Promise<boolean>;
 };
 
 export function KanbanColumn({
@@ -34,6 +35,7 @@ export function KanbanColumn({
   showSparkle,
   onOpenTicket,
   onAddTicket,
+  onDeleteTicket,
 }: KanbanColumnProps) {
   const { isOver, setNodeRef } = useDroppable({
     id: status,
@@ -95,6 +97,7 @@ export function KanbanColumn({
                 key={ticket.id}
                 ticket={ticket}
                 onOpen={onOpenTicket}
+                onDelete={onDeleteTicket}
               />
             ))}
             {showSparkle && <ColumnSparkle />}

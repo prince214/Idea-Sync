@@ -30,6 +30,17 @@ function pickString(value: unknown, key: string): string | null {
   return typeof field === "string" && field.trim() ? field.trim() : null;
 }
 
+function pickFirstString(
+  value: unknown,
+  keys: readonly string[]
+): string | null {
+  for (const key of keys) {
+    const direct = pickString(value, key);
+    if (direct) return direct;
+  }
+  return null;
+}
+
 function asRecord(value: unknown): Record<string, unknown> | null {
   return value && typeof value === "object" && !Array.isArray(value)
     ? (value as Record<string, unknown>)
@@ -189,9 +200,22 @@ async function resolveInstagramShortcodeViaSdk(
   if (!idPayload) return null;
   const record = unwrapRecord(idPayload);
   return (
-    pickString(record, "shortcode") ??
-    pickString(record, "short_code") ??
-    pickString(idPayload, "shortcode")
+    pickFirstString(record, [
+      "shortcode",
+      "short_code",
+      "shortCode",
+      "code",
+      "media_code",
+      "post_shortcode",
+    ]) ??
+    pickFirstString(idPayload, [
+      "shortcode",
+      "short_code",
+      "shortCode",
+      "code",
+      "media_code",
+      "post_shortcode",
+    ])
   );
 }
 

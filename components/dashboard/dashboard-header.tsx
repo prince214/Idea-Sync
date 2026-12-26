@@ -1,6 +1,7 @@
 "use client";
 
-import { Filter, Search } from "lucide-react";
+import { Search } from "lucide-react";
+import { AppIcon } from "@/components/brand/app-icon";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Kbd } from "@/components/ui/kbd";
@@ -15,9 +16,11 @@ export function DashboardHeader({ query, onQueryChange }: DashboardHeaderProps) 
     <header className="shrink-0 border-b border-white/5 bg-background/80 px-4 py-4 backdrop-blur-sm md:px-6">
       <div className="mx-auto flex max-w-[1600px] flex-col gap-4 lg:flex-row lg:items-center">
         <div className="flex items-start gap-3 lg:min-w-[240px]">
-          <div className="flex size-10 items-center justify-center rounded-lg border border-sky-500/30 bg-sky-500/10 text-sky-400">
-            <Filter className="size-5" />
-          </div>
+          <AppIcon
+            size={40}
+            priority
+            className="size-10 shrink-0 border border-white/10 shadow-sm shadow-sky-500/10"
+          />
           <div>
             <h1 className="text-lg font-semibold tracking-tight">IdeaSync</h1>
             <p className="text-xs text-muted-foreground">

@@ -22,6 +22,14 @@ export const metadata: Metadata = {
   description:
     "Turn saved reels, screenshots, and bookmarks into actionable technical project tickets.",
   applicationName: "IdeaSync",
+  icons: {
+    icon: [
+      { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
+      { url: "/icon-512.png", type: "image/png", sizes: "512x512" },
+      { url: "/favicon.ico", sizes: "48x48" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+  },
   appleWebApp: {
     capable: true,
     title: "IdeaSync",

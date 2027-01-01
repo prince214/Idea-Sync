@@ -17,7 +17,14 @@
     "deploy:cf": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "preview:cf": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
-    "check:gemini": "node scripts/check-gemini-models.mjs"
+    "check:gemini": "node scripts/check-gemini-models.mjs",
+    "fb:extract": "node scripts/facebook-import/extract-collections.mjs",
+    "fb:fetch:reels": "node scripts/facebook-import/fetch-reels.mjs",
+    "fb:fetch:videos": "node scripts/facebook-import/fetch-videos.mjs",
+    "fb:fetch:posts": "node scripts/facebook-import/fetch-posts.mjs",
+    "fb:classify": "node scripts/facebook-import/classify-cache.mjs",
+    "fb:draft": "node scripts/facebook-import/draft-cache.mjs",
+    "fb:import": "node scripts/facebook-import/import-reviewed.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",

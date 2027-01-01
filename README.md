@@ -2,13 +2,13 @@
 
 **Software Engineer's Idea Pipeline** — a Kanban dashboard that turns saved reels, screenshots, and bookmarks into actionable project tickets.
 
-Capture ideas from YouTube, Instagram, GitHub, Facebook, and other sources, then move them through **New → Refined → In Progress → Done** with drag-and-drop.
+Capture ideas from YouTube, Instagram, GitHub, Facebook, LinkedIn, and other sources, then move them through **New → Refined → In Progress → Done** with drag-and-drop.
 
 ## Features
 
 - Jira-style column board with searchable header
 - Drag-and-drop status updates (persisted in the database)
-- Source tags: `youtube`, `instagram`, `github`, `facebook`, `other`
+- Source tags: `youtube`, `instagram`, `github`, `facebook`, `linkedin`, `other`
 - Card metadata with original creation date
 - Thumbnails from **Cloudflare R2** (with SVG fallbacks per source)
 - **Android share target** (install as PWA) — share URLs or screenshots; **Gemini** drafts title, description, tags
@@ -173,6 +173,107 @@ npx wrangler secret put SOCIALAPIS_API_KEY
 
 - `GITHUB_TOKEN` is used for public GitHub repository metadata.
 - `SOCIALAPIS_API_KEY` powers [SocialAPIs](https://socialapis.io/) lookups for Instagram and Facebook links (caption, author, preview image) via the [`socialapis-sdk`](https://docs.socialapis.io/integrations/sdks) package. Without it, URL-only IG/FB shares still get the generic fallback card.
+- LinkedIn post URLs use Open Graph metadata from the shared link (no SocialAPIs call). If LinkedIn blocks the fetch, re-share with a screenshot or pasted caption.
+
+### Optional batch import tokens
+
+These are only needed for local scripts under `scripts/facebook-import/`:
+
+```bash
+TYPESAFE_API_KEY=your_typesafe_jev_key_for_batch_classification
+```
+
+- `TYPESAFE_API_KEY` powers Jev classification for cached Facebook saved-items imports.
+
+## Facebook saved-items batch import
+
+Use these scripts to import your Facebook export in batches without wasting SocialAPIs calls. The flow is:
+
+1. Extract and dedupe saved links from the Facebook export.
+2. Fetch structured metadata from SocialAPIs into local JSON cache.
+3. Classify cached rows with Jev.
+4. Draft IdeaSync cards with Gemini.
+5. Dry-run, then apply the selected cards into IdeaSync.
+
+Run this once after adding or replacing the Facebook export:
+
+```bash
+npm run fb:extract
+```
+
+### Reels
+
+```bash
+npm run fb:fetch:reels -- --max-calls=18
+npm run fb:classify -- --type=reels --force
+npm run fb:draft -- --force
+npm run fb:import -- --skip-existing-check
+```
+
+If the preview looks good, start the local app and apply:
+
+```bash
+npm run dev
+npm run fb:import -- --apply
+```
+
+If those cards were already imported before photo support was added, rerun apply to backfill missing photos without creating duplicates:
+
+```bash
+npm run fb:import -- --apply
+```
+
+To include lower-confidence drafted rows too:
+
+```bash
+npm run fb:import -- --apply --min-confidence=0
+```
+
+To import without photos:
+
+```bash
+npm run fb:import -- --apply --photos=false
+```
+
+### Videos
+
+```bash
+npm run fb:fetch:videos -- --max-calls=10
+npm run fb:classify -- --type=videos --force
+npm run fb:draft -- --force
+npm run fb:import -- --skip-existing-check
+```
+
+If the preview looks good:
+
+```bash
+npm run dev
+npm run fb:import -- --apply
+```
+
+### Posts / permalinks
+
+```bash
+npm run fb:fetch:posts -- --max-calls=5
+npm run fb:classify -- --type=posts --force
+npm run fb:draft -- --force
+npm run fb:import -- --skip-existing-check
+```
+
+If the preview looks good:
+
+```bash
+npm run dev
+npm run fb:import -- --apply
+```
+
+Notes:
+
+- `--max-calls` is the maximum number of new SocialAPIs requests the fetch step may spend for that batch. Already cached rows are skipped.
+- `fb:classify` and `fb:draft` use cached SocialAPIs JSON; they do not spend SocialAPIs calls.
+- `fb:import` is a dry run unless you pass `--apply`.
+- `fb:import` uploads cached SocialAPIs thumbnails as idea photos by default. Use `--photos=false` to import cards without photos.
+- `--skip-existing-check` is for previewing without a running local app. Do not use it with `--apply`.
 
 ## Android share (PWA)
 
@@ -200,7 +301,7 @@ Redeploy after PWA changes: `npm run deploy:cf`.
 ### Share from other apps (Android)
 
 1. Install the PWA first (steps above).
-2. From YouTube, Instagram, Facebook, or Gallery, use **Share** → **IdeaSync**.
+2. From YouTube, Instagram, Facebook, LinkedIn, or Gallery, use **Share** → **IdeaSync**.
 
 **Instagram/Facebook tips:** The app often shares **only the URL**, not the caption. With `SOCIALAPIS_API_KEY` set, IdeaSync fetches the public caption and preview image via SocialAPIs. You can still **share a screenshot** or paste caption text when the API is unavailable or the post is private.
 

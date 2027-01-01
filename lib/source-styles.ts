@@ -20,6 +20,10 @@ export const SOURCE_STYLES: Record<
     label: "#facebook",
     className: "border-blue-500/30 bg-blue-500/10 text-blue-400",
   },
+  linkedin: {
+    label: "#linkedin",
+    className: "border-sky-500/30 bg-sky-500/10 text-sky-400",
+  },
   other: {
     label: "#other",
     className: "border-teal-500/30 bg-teal-500/10 text-teal-400",
@@ -31,5 +35,6 @@ export const DEFAULT_THUMBNAIL: Record<SourceTag, string> = {
   instagram: "/ideas/thumb-insta.svg",
   github: "/ideas/thumb-github.svg",
   facebook: "/ideas/thumb-generic.svg",
+  linkedin: "/ideas/thumb-linkedin.svg",
   other: "/ideas/thumb-other.svg",
 };

@@ -8,6 +8,7 @@ export function detectSourceFromUrl(url: string | null | undefined): SourceTag {
     if (host.includes("instagram.com")) return "instagram";
     if (host.includes("facebook.com") || host.includes("fb.watch"))
       return "facebook";
+    if (host.includes("linkedin.com") || host === "lnkd.in") return "linkedin";
     if (host.includes("github.com")) return "github";
     return "other";
   } catch {
@@ -23,6 +24,8 @@ export function sourceLabel(source: SourceTag): string {
       return "Instagram";
     case "facebook":
       return "Facebook";
+    case "linkedin":
+      return "LinkedIn";
     case "github":
       return "GitHub";
     default:

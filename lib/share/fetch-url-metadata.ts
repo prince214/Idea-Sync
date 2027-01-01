@@ -174,6 +174,64 @@ async function fetchGitHubMetadata(url: string): Promise<UrlMetadata> {
   };
 }
 
+const BROWSER_HTML_HEADERS: Record<string, string> = {
+  Accept: "text/html,application/xhtml+xml",
+  "Accept-Language": "en-US,en;q=0.9",
+  "User-Agent":
+    "Mozilla/5.0 (compatible; IdeaSync/1.0; +https://github.com/)",
+};
+
+async function fetchOpenGraphFromHtml(url: string): Promise<UrlMetadata> {
+  const response = await fetchWithTimeout(url, {
+    headers: BROWSER_HTML_HEADERS,
+    redirect: "follow",
+  });
+  if (!response.ok) return EMPTY;
+
+  const html = await response.text();
+  const title =
+    metaContent(html, "og:title") ??
+    metaContent(html, "twitter:title") ??
+    metaContent(html, "title");
+  const description =
+    metaContent(html, "og:description") ??
+    metaContent(html, "twitter:description") ??
+    metaContent(html, "description");
+  const imageUrl =
+    metaContent(html, "og:image") ??
+    metaContent(html, "twitter:image") ??
+    null;
+
+  if (!title?.trim() && !description?.trim() && !imageUrl) return EMPTY;
+
+  return {
+    title: title?.trim() || null,
+    description: description?.trim() || null,
+    author: null,
+    tags: [],
+    imageUrl: imageUrl?.trim() || null,
+  };
+}
+
+async function fetchLinkedInMetadata(url: string): Promise<UrlMetadata> {
+  const og = await fetchOpenGraphFromHtml(url);
+  if (
+    !og.title?.trim() &&
+    !og.description?.trim() &&
+    !og.imageUrl
+  ) {
+    return EMPTY;
+  }
+
+  return {
+    title: og.title ?? "LinkedIn post",
+    description: og.description,
+    author: og.author,
+    tags: ["linkedin"],
+    imageUrl: og.imageUrl,
+  };
+}
+
 async function fetchYouTubeMetadata(url: string): Promise<UrlMetadata> {
   const endpoint = new URL("https://www.youtube.com/oembed");
   endpoint.searchParams.set("url", url);
@@ -197,7 +255,7 @@ async function fetchYouTubeMetadata(url: string): Promise<UrlMetadata> {
   };
 }
 
-/** URL metadata enrichment (GitHub, YouTube, and SocialAPIs for Instagram/Facebook). */
+/** URL metadata enrichment (GitHub, YouTube, LinkedIn OG, SocialAPIs for IG/FB). */
 export async function fetchUrlMetadata(
   url: string | null,
   source: SourceTag
@@ -206,6 +264,7 @@ export async function fetchUrlMetadata(
   try {
     if (source === "github") return await fetchGitHubMetadata(url);
     if (source === "youtube") return await fetchYouTubeMetadata(url);
+    if (source === "linkedin") return await fetchLinkedInMetadata(url);
     if (source === "instagram") return await fetchInstagramViaSocialApis(url);
     if (source === "facebook") return await fetchFacebookViaSocialApis(url);
   } catch {

@@ -28,6 +28,7 @@ const SOURCE_TAGS = new Set<SourceTag>([
   "instagram",
   "github",
   "facebook",
+  "linkedin",
   "other",
 ]);
 

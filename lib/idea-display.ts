@@ -9,6 +9,7 @@ const SOURCE_PLACEHOLDER_URL: Record<SourceTag, string> = {
   instagram: "https://instagram.com/reel/example",
   github: "https://github.com/example/repo",
   facebook: "https://facebook.com/reel/example",
+  linkedin: "https://www.linkedin.com/posts/example",
   other: "https://example.com/capture",
 };
 

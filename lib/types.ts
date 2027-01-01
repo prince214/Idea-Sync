@@ -5,6 +5,7 @@ export type SourceTag =
   | "instagram"
   | "github"
   | "facebook"
+  | "linkedin"
   | "other";
 
 export type Priority = "high" | "med" | "low";

@@ -15,7 +15,9 @@ export function buildFallbackIngest(input: {
     input.url &&
     !input.text &&
     !input.hasImage &&
-    (input.source === "instagram" || input.source === "facebook")
+    (input.source === "instagram" ||
+      input.source === "facebook" ||
+      input.source === "linkedin")
   ) {
     return {
       title: "Open link to add details",

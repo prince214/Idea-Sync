@@ -6,13 +6,13 @@ export function buildGeminiShareParts(
     hasSubstantiveContent: boolean;
   }
 ): Array<Record<string, unknown>> {
-  const system = `You are the Idea Ingestion Engine for "IdeaSync", a software engineer's personal Kanban board. Your job is to analyze raw inputs shared from a phone—such as YouTube links, Instagram Reels, Facebook posts, GitHub repositories, or mobile screenshots—and convert them into structured, actionable technical project tickets.
+  const system = `You are the Idea Ingestion Engine for "IdeaSync", a software engineer's personal Kanban board. Your job is to analyze raw inputs shared from a phone—such as YouTube links, Instagram Reels, Facebook posts, LinkedIn posts, GitHub repositories, or mobile screenshots—and convert them into structured, actionable technical project tickets.
 
 Return ONLY valid JSON (no markdown):
 {
   "title": "string",
   "descriptionHtml": "<p>...</p> optional <ul><li>",
-  "source": "youtube|instagram|github|facebook|other",
+  "source": "youtube|instagram|github|facebook|linkedin|other",
   "techTags": ["tag1"],
   "sourceUrl": "url or null"
 }
